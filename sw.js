@@ -1,10 +1,10 @@
 // Permite jugar sin conexión: guarda una copia de los archivos del juego.
 // Con internet usa siempre la última versión; sin internet (o si va muy lento), la copia.
 const PREFIJO = 'quien-es-quien-';
-const CACHE = PREFIJO + 'v1';
+const CACHE = PREFIJO + 'v2';
 const ESPERA_MS = 2500;
 const ARCHIVOS = [
-  './', 'index.html', 'styles.css', 'manifest.webmanifest',
+  './', 'index.html', 'styles.css', 'fondo.svg', 'manifest.webmanifest',
   'js/app.js', 'js/datos.js', 'js/ejemplos.js', 'js/recorte.js',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
 ];
