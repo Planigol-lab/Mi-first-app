@@ -1,0 +1,8 @@
+# Privacidad: nunca subir familias exportadas ni fotos a GitHub
+*.json
+*.jpg
+*.jpeg
+*.heic
+*.heif
+.DS_Store
+node_modules/
