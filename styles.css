@@ -14,7 +14,7 @@
 }
 * { box-sizing: border-box; margin: 0; }
 [hidden] { display: none !important; }
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--sol); }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--sol) url(fondo.svg) center top / 300px; }
 body {
   font: 600 1.0625rem/1.4 ui-rounded, "SF Pro Rounded", "Nunito", system-ui, sans-serif;
   color: var(--tinta);
@@ -50,6 +50,11 @@ h3 { font-size: 1.0625rem; }
 .fila > * { flex: 1 1 130px; }
 
 /* Inicio */
+#inicio { position: relative; isolation: isolate; }
+#inicio::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: repeating-conic-gradient(from 0deg at 50% 32%, rgb(255 255 255 / .3) 0 9deg, transparent 9deg 18deg);
+}
 #inicio { min-height: 100dvh; display: grid; place-items: center; padding: calc(20px + var(--sa-t)) calc(20px + var(--sa-r)) calc(20px + var(--sa-b)) calc(20px + var(--sa-l)); }
 .columna { width: min(100%, 540px); display: grid; gap: 14px; }
 h1 { font-size: clamp(2.9rem, 14.5vw, 5.2rem); line-height: .92; letter-spacing: -.035em; font-weight: 900; margin-bottom: 8px; }
