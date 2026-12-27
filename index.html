@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Esta línea impide que la página envíe datos a otros sitios de internet -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>¿Quién es quién? En familia</title>
+<meta name="description" content="El juego de adivinar personajes, con las personas de tu familia.">
+<meta name="theme-color" content="#ffd34e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Quién es">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+
+<svg width="0" height="0" class="iconos" aria-hidden="true">
+  <symbol id="i-casa" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-otra" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 3v5h-5"/></symbol>
+  <symbol id="i-mas" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+</svg>
+
+<!-- INICIO -->
+<main id="inicio" class="pantalla">
+  <div class="columna">
+    <h1><span>¿Quién es</span> <span>quién?</span></h1>
+
+    <fieldset class="barajas">
+      <legend>¿Con quién jugáis?</legend>
+      <button type="button" class="baraja" id="baraja-familia" aria-pressed="false">
+        <span class="caras"></span><strong>Mi familia</strong><small></small>
+      </button>
+      <button type="button" class="baraja" id="baraja-ejemplos" aria-pressed="false">
+        <span class="caras"></span><strong>Personajes de ejemplo</strong><small></small>
+      </button>
+    </fieldset>
+
+    <button type="button" class="boton principal grande" id="jugar">Empezar partida</button>
+    <button type="button" class="boton" id="ir-familia">Editar mi familia</button>
+
+    <p class="marcador-inicio"><span class="marcador"></span>
+      <button type="button" class="enlace" id="reiniciar-marcador">Poner a cero</button></p>
+
+    <p class="aviso solo-ios" hidden><strong>Antes de añadir fotos, instala el juego:</strong> en Safari, toca Compartir y luego «Añadir a pantalla de inicio». Ábrelo siempre desde ese icono, porque las fotos que añadas en Safari no aparecen en él.</p>
+
+    <details class="reglas">
+      <summary>Cómo se juega</summary>
+      <ol>
+        <li>Los dos elegís lo mismo: «Mi familia» o los personajes de ejemplo.</li>
+        <li>Toca tu carta secreta para verla sin que la vea tu rival. Vuelve a tocarla para taparla.</li>
+        <li>Por turnos, haced una pregunta de sí o no: «¿Lleva gafas?».</li>
+        <li>Toca las cartas que ya no pueden ser para darles la vuelta.</li>
+        <li>Cuando creas saberlo, dilo en voz alta y pulsa «Resolver». Si fallas, gana tu rival.</li>
+        <li>Apuntad el resultado en los dos dispositivos para que los marcadores coincidan.</li>
+      </ol>
+    </details>
+  </div>
+</main>
+
+<!-- PARTIDA -->
+<main id="partida" class="pantalla" hidden>
+  <header class="arriba">
+    <button type="button" class="redondo" id="salir" aria-label="Volver al inicio"><svg><use href="#i-casa"/></svg></button>
+    <span class="marcador"></span>
+    <button type="button" class="boton pequeno" id="nueva"><svg><use href="#i-otra"/></svg>Nueva partida</button>
+  </header>
+  <div class="tablero" id="tablero" role="group" aria-label="Tablero"></div>
+  <footer class="abajo">
+    <button type="button" id="secreto">
+      <span class="carta-secreta"></span>
+      <span class="texto"><small>Tu personaje secreto</small><strong></strong></span>
+    </button>
+    <div class="resolver"><span id="quedan" aria-live="polite"></span>
+      <button type="button" class="boton principal" id="resolver">Resolver</button></div>
+  </footer>
+</main>
+
+<!-- FAMILIA -->
+<main id="familia" class="pantalla" hidden>
+  <header class="arriba">
+    <button type="button" class="redondo" id="familia-salir" aria-label="Volver al inicio"><svg><use href="#i-casa"/></svg></button>
+    <h2>Mi familia</h2>
+    <span id="cuenta"></span>
+  </header>
+  <div class="contenido">
+    <p class="aviso solo-ios" hidden><strong>Primero instala el juego.</strong> En Safari, toca Compartir y «Añadir a pantalla de inicio», y añade las fotos desde ese icono.</p>
+    <p id="estado-familia"></p>
+    <div id="lista"></div>
+    <section class="pasar">
+      <h3>Pasar la familia a otro dispositivo</h3>
+      <p>Exporta aquí y envía el archivo por AirDrop. En el otro dispositivo, guárdalo en Archivos y pulsa «Importar». También te sirve de copia de seguridad.</p>
+      <div class="fila">
+        <button type="button" class="boton" id="exportar">Exportar familia</button>
+        <button type="button" class="boton" id="importar">Importar familia</button>
+      </div>
+      <p class="nota">Las fotos y los nombres se guardan solo en este dispositivo.</p>
+    </section>
+  </div>
+  <input type="file" id="archivo-familia" accept=".json,application/json" hidden>
+</main>
+
+<!-- EDITAR PERSONA -->
+<dialog id="editor" aria-labelledby="editor-titulo">
+  <form novalidate>
+    <h2 id="editor-titulo"></h2>
+    <div class="marco">
+      <canvas id="lienzo" hidden aria-label="Foto recortada"></canvas>
+      <button type="button" id="elegir-foto"><svg><use href="#i-mas"/></svg>Elegir foto</button>
+    </div>
+    <div id="ajustes-foto" hidden>
+      <label>Acercar <input type="range" id="zoom" min="1" max="4" step="0.01" value="1"></label>
+      <p class="nota">Arrastra la foto para centrar la cara.</p>
+      <button type="button" class="enlace" id="cambiar-foto">Cambiar foto</button>
+    </div>
+    <label class="campo">Nombre
+      <input type="text" id="nombre" maxlength="18" autocomplete="off" autocapitalize="words" enterkeyhint="done"></label>
+    <p class="error" role="alert"></p>
+    <button type="submit" class="boton principal">Guardar</button>
+    <div class="fila">
+      <button type="button" class="boton" data-cerrar>Cancelar</button>
+      <button type="button" class="boton peligro" id="borrar">Borrar</button>
+    </div>
+    <input type="file" id="archivo-foto" accept="image/*" hidden>
+  </form>
+</dialog>
+
+<!-- RESOLVER -->
+<dialog id="dialogo-resolver" aria-labelledby="resolver-titulo">
+  <h2 id="resolver-titulo">¿Qué ha pasado?</h2>
+  <p>Di el nombre en voz alta y comprobadlo juntos.</p>
+  <h3>He resuelto yo</h3>
+  <div class="fila">
+    <button type="button" class="boton acierto" data-gana="yo">Acerté</button>
+    <button type="button" class="boton fallo" data-gana="rival">Fallé</button>
+  </div>
+  <h3>Ha resuelto mi rival</h3>
+  <div class="fila">
+    <button type="button" class="boton acierto" data-gana="rival">Acertó</button>
+    <button type="button" class="boton fallo" data-gana="yo">Falló</button>
+  </div>
+  <button type="button" class="enlace" data-cerrar>Seguir jugando</button>
+</dialog>
+
+<!-- RESULTADO -->
+<dialog id="dialogo-resultado" aria-labelledby="resultado-titulo">
+  <div class="confeti" aria-hidden="true"></div>
+  <h2 id="resultado-titulo"></h2>
+  <span class="marcador"></span>
+  <button type="button" class="boton principal grande" id="resultado-nueva">Nueva partida</button>
+  <button type="button" class="boton" data-cerrar>Ver el tablero</button>
+  <button type="button" class="enlace" id="corregir">Me he equivocado de botón</button>
+</dialog>
+
+<!-- PREGUNTAS Y AVISOS -->
+<dialog id="dialogo-pregunta" aria-labelledby="pregunta-titulo">
+  <h2 id="pregunta-titulo"></h2>
+  <p></p>
+  <div class="opciones"></div>
+</dialog>
+
+<noscript>Este juego necesita JavaScript para funcionar.</noscript>
+</body>
+</html>
